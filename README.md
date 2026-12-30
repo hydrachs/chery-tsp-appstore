@@ -26,6 +26,7 @@
 
 - `server.py` 提供 HTTPS TSP 接口和 APK/图标下载
 - `admin.py` 提供管理页面
+- `web/index.html` 管理后台页面（页脚的 `/static/pet/*` 宠物挂件图片未随仓库提供，缺失不影响使用）
 - `docker-compose.yml` 启动服务
 - `apps_out.json` 应用列表示例
 - Bark 推送是可选功能。默认关闭，设置 `BARK_URL` 后才会发送连接和安装通知
@@ -44,7 +45,7 @@ openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
   -subj "/CN=YOUR_HOST"
 ```
 
-将授权分发的 APK 放入 `apps/`，图标放入 `icons/`，然后根据文件名修改 `apps_out.json`，把下载地址中的 `YOUR_HOST` 替换为车机实际能访问的主机名或地址。DNS/hosts 仍然要把 `pkica.mychery.com` 指向同一台服务器。
+将授权分发的 APK 放入 `apps/`，图标放入 `icons/`，然后根据文件名修改 `apps_out.json`，把下载地址中的 `YOUR_HOST` 替换为车机实际能访问的主机名或地址。`.env` 里的 `PUBLIC_HOST` 也设成同一个主机名（652 后台生成下载地址时用它）。DNS/hosts 仍然要把 `pkica.mychery.com` 指向同一台服务器。
 
 ```bash
 docker compose up -d --build
@@ -82,7 +83,7 @@ docker compose restart tsp-server
 仓库不应包含真实 IP、域名、Tailscale 地址、VIN、globalId、账号、密码、证书私钥、日志、APK 或厂商内部接口凭据。提交前运行：
 
 ```bash
-git grep -nE '192\\.168\\.|10\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|tailscale|password|secret|BEGIN .* PRIVATE KEY|\\.apk' || true
+git grep -nE '192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|tailscale|password|secret|BEGIN .* PRIVATE KEY|\.apk' || true
 ```
 
 ## 后续客户端

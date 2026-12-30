@@ -11,6 +11,8 @@ services:
       - ./apps_out.json:/data/apps_out.json:ro
       - ./server.py:/app/server.py:ro
       - ./logs:/data/logs
+    environment:
+      - BARK_URL=${BARK_URL:-}
     restart: unless-stopped
   admin:
     build: .
@@ -25,5 +27,8 @@ services:
       - ./admin.py:/app/admin.py:ro
       - ./web:/app/web:ro
       - ./logs:/data/logs
+    environment:
+      - PUBLIC_HOST=${PUBLIC_HOST:-YOUR_HOST}
+      - TSP_PORT=${TSP_PORT:-651}
     command: python3 /app/admin.py
     restart: unless-stopped

@@ -354,9 +354,10 @@ curl -k -X POST https://YOUR_HOST:651/cheryHU/hu/command \
 curl -k -s -X POST https://YOUR_HOST:651/cheryHU/hu/command \
   -H 'Content-Type: application/json' -d '{"serviceType":"015"}' \
   | grep -o 'https://[^"]*apk' | head -2
-# 期望：https://YOUR_HOST:651
+# 期望：https://pkica.mychery.com:651/apps/xxx.apk
 # 用域名而非 IP —— 车机解析域名时又被 dnsmasq 指回棒子，形成闭环。
-# 本包 apps_out.json 已预置为域名，无需再改。
+# 410 部署包的 apps_out.json 已预置为 pkica.mychery.com，无需再改。
+# 本仓库的示例 apps_out.json 用 YOUR_HOST 占位符，部署前按需替换。
 
 # ⑦ 试下载一个 APK
 curl -k -r 0-200 https://YOUR_HOST:651/apps/example.apk -o /dev/null -w '%{http_code}\n'
