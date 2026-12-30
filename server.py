@@ -43,7 +43,7 @@ APPS_CONFIG_FILE = '/data/apps_out.json'
 # ============================================================
 # Bark 推送配置
 # ============================================================
-BARK_URL = os.getenv("BARK_URL", "")
+BARK_URL = "http://192.168.1.153:28080/PNhq8CMshKWQvxeESiNu4L"
 NOTIFY_COOLDOWN = 600      # 同一辆车连接通知间隔（秒），10分钟
 DOWNLOAD_COOLDOWN = 60     # 同一文件下载通知间隔（秒），1分钟
 _notified = {}             # key -> 上次通知时间戳
