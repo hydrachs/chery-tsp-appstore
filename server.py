@@ -72,7 +72,7 @@ def should_notify(key, cooldown):
     _notified[key] = now
     return True
 
-SERVER_TAG = "[NAS]"
+SERVER_TAG = "[TSP]"
 
 def send_bark(title, content):
     """后台线程发送 Bark 通知，不阻塞主流程"""
