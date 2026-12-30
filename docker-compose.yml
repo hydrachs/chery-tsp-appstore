@@ -1,0 +1,29 @@
+services:
+  tsp-server:
+    build: .
+    container_name: tsp-server
+    ports:
+      - "${TSP_PORT:-651}:651"
+    volumes:
+      - ./certs:/certs:ro
+      - ./apps:/data/apps:ro
+      - ./icons:/data/icons:ro
+      - ./apps_out.json:/data/apps_out.json:ro
+      - ./server.py:/app/server.py:ro
+      - ./logs:/data/logs
+    restart: unless-stopped
+  admin:
+    build: .
+    container_name: tsp-admin
+    ports:
+      - "${ADMIN_PORT:-53146}:652"
+    volumes:
+      - ./certs:/certs:ro
+      - ./icons:/data/icons
+      - ./apps:/data/apps
+      - ./apps_out.json:/data/apps_out.json
+      - ./admin.py:/app/admin.py:ro
+      - ./web:/app/web:ro
+      - ./logs:/data/logs
+    command: python3 /app/admin.py
+    restart: unless-stopped

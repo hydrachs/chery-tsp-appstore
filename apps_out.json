@@ -1,0 +1,18 @@
+[
+  {
+    "softwareId": 1,
+    "softwareName": "示例应用",
+    "softwareVersion": "1.0.0",
+    "softwareSize": 12.3,
+    "softwareUrl": "https://YOUR_HOST:651/apps/example.apk",
+    "softwareIcon": "https://YOUR_HOST:651/icons/example.png",
+    "packageName": "com.example.app",
+    "describe": "请替换为你有权分发的应用",
+    "briefIntro": "示例",
+    "screenshot": "",
+    "systemApp": false,
+    "state": 0,
+    "flags": 0,
+    "fileName": "example.apk"
+  }
+]
