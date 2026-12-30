@@ -229,7 +229,7 @@ ffmpeg -version | head -1
 ```
 
 > ⚠️ **如果反复失败**（日志里 `wget returned 4`），说明 4G 下载 6MB 的 `libffmpeg-full`
-> 撑不住。**改用「手工解包安装」**，见 `排错.md` → **一之三：手工安装大软件包**。
+> 撑不住。**改用「手工解包安装」**，见 `410-排错.md` → **一之三：手工安装大软件包**。
 >
 > 实测：本机下载 ipk → scp 到棒子 → 解包 → 拷文件，全程 1 分钟搞定，且
 > **`opkg install /path/to.ipk` 是没用的**（它仍会去源站下载）。
@@ -419,7 +419,7 @@ total-vm:312944kB, anon-rss:251924kB
 
 `extract_icon_from_apk` 按**文件名**匹配（`ic_launcher` / `app_icon` / manifest 里的 icon 名）。
 有些 APK（如 MiAuto）资源名被混淆成 `res/-B.png`，zip 里根本没有 `mipmap/ic_launcher`，
-**装了 ffmpeg 也取不到**。解决见 `排错.md` §七。
+**装了 ffmpeg 也取不到**。解决见 `410-排错.md` §七。
 
 ---
 
@@ -471,7 +471,7 @@ PUBLIC_PORT = int(os.getenv("TSP_PORT", "651"))
 │   └── init.d/                  ★ procd 开机自启脚本
 │       ├── tsp-server           ← 651 服务
 │       └── tsp-admin            ← 652 后台
-└── 排错.md
+└── 410-排错.md
 ```
 
 ---
@@ -492,7 +492,7 @@ PUBLIC_PORT = int(os.getenv("TSP_PORT", "651"))
 | **上传追加** | ✅ 不重排 id、同包名拒绝（`append=1`） |
 | 资源混淆 APK | ⚠️ 图标仍可能取不到（按文件名匹配的固有限制），手工补 |
 
-详见 `排错.md`。
+详见 `410-排错.md`。
 
 ---
 
