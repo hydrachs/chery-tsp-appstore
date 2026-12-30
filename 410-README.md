@@ -166,7 +166,7 @@ cp /etc/opkg/distfeeds.conf /etc/opkg/distfeeds.conf.bak
 
 # 2) 切到 23.05.7 release 源
 cat > /etc/opkg/distfeeds.conf <<'EOF'
-src/gz immortalwrt_core https://YOUR_HOST:651
+# 不要把本项目地址当作 opkg 软件源。core 源请按你的 OpenWrt 版本配置真实镜像
 src/gz immortalwrt_base https://YOUR_RELEASE_MIRROR/base
 src/gz immortalwrt_packages https://YOUR_RELEASE_MIRROR/packages
 src/gz immortalwrt_luci https://YOUR_RELEASE_MIRROR/luci
