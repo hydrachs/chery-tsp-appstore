@@ -8,6 +8,12 @@
 > 实测设备：UFI001B/UFI001C（丝印 UFI_ZC_HW01CDE / HW1.3）、**UFI103S**（2026-10-19 实装验证）
 > **本文是唯一可用方案**（Debian、Magisk 两套旧方案已废弃）
 
+> 📁 **文件对应关系**：本文是 410 部署包（`payload/` 目录）的整理版。在本仓库中，
+> `payload/chery/` 对应根目录的 `server.py`、`admin.py`、`apps_out.json`、`web/index.html`；
+> `payload/init.d/tsp-server`、`payload/init.d/tsp-admin` 对应 `examples/tsp-server.init`、
+> `examples/tsp-admin.init`；`payload/chery/certs/` 是你自己生成的证书。文中出现的 `payload/...`
+> 路径都按这个对应关系理解。
+
 > **2026-10-14 变更**：应用库由 23 个精简为 **12 个**（删 5 个多余高德＝只留 `com.autonavi.amapcar.qiying95`、
 > 3 个桌面、`com.baidu.mapauto`、`com.ss.android.ugc.douyin`、`com.baiyang.music`，以及 DiPlay 原版条目），
 > 并新增 **MiAuto**（`com.miauto.app` v0.1.1）。
@@ -135,14 +141,14 @@
 
 **参考视频**：《高通410刷openwrt，把随身WiFi棒子刷成软路由，nas服务器》
 - UP主：向往未来s ｜ BV1Hh4y1u75F ｜ 2023-06-21
-- 刷机包（百度网盘）：`https://YOUR_HOST:651 提取码 `fky7`
+- 刷机包（百度网盘，见原视频简介）：`https://pan.baidu.com/s/1r1gbwcj8EBTuUeOeUAO9EQ?pwd=fky7` 提取码 `fky7`
 
 **刷机要点**：
 
 1. **先全量备份原厂固件** —— 尤其是 `modem` 分区（WCNSS 固件）。丢了会导致 4G 和 WiFi 全废
 2. 进 9008（EDL）模式：多数 UFI 板短接 BOOT 点，UZ801 需短接特定测试点
 3. 用刷机工具写入 ImmortalWrt 镜像
-4. 首次开机后网线/USB 连棒子，浏览器进 LuCI 后台（**后台地址以实际为准**，本文实测那台是 `https://YOUR_HOST:651 OpenWrt 默认 `YOUR_LAN_IP`，看刷机包说明），root 密码自设
+4. 首次开机后网线/USB 连棒子，浏览器进 LuCI 后台（**后台地址以实际为准**，常见默认 `192.168.1.1` 或 `192.168.4.1`，看刷机包说明），root 密码自设
 
 ---
 
@@ -247,7 +253,7 @@ mkdir -p /data/apps /data/icons /data/icons_130 /data/logs /certs /app/web
 >
 > ```sh
 > ip -4 addr show | grep -E 'br-lan|wlan' -A2 | grep inet
-> # 本机实测是 YOUR_LAN_IP；标准 OpenWrt 常见 YOUR_LAN_IP。
+> # 本机实测是 YOUR_LAN_IP；标准 OpenWrt 常见 192.168.1.1。
 > # 下面所有命令里的 YOUR_LAN_IP 都换成你查到的这个 IP。
 > ```
 
@@ -325,7 +331,7 @@ chmod +x /etc/init.d/tsp-admin
 ```sh
 # ① 两个端口在听
 netstat -ltn | grep -E '651|652'
-# 期望：YOUR_PUBLIC_IP:651 和 YOUR_PUBLIC_IP:652 都是 LISTEN
+# 期望：0.0.0.0:651 和 0.0.0.0:652 都是 LISTEN
 
 # ② 进程
 ps w | grep 'python3 /data'
@@ -339,15 +345,15 @@ nslookup pkica.mychery.com <你的热点IP>
 # 期望：返回 <你的热点IP>（不是公网地址）
 
 # ⑤ 模拟车机拉列表（在棒子上自己测）
-curl -k -X POST https://YOUR_HOST:651 \
+curl -k -X POST https://YOUR_HOST:651/cheryHU/hu/command \
   -H 'Content-Type: application/json' \
   -d '{"serviceType":"015","version":"0100","businessId":"100","globalId":"test"}'
 # 期望：JSON 含 resultCode:"0200" 和 softwareList 数组
 
 # ⑥ ★关键★ 列表里的下载地址是域名
-curl -k -s -X POST https://YOUR_HOST:651 \
+curl -k -s -X POST https://YOUR_HOST:651/cheryHU/hu/command \
   -H 'Content-Type: application/json' -d '{"serviceType":"015"}' \
-  | grep -o 'https://YOUR_HOST:651 | head -2
+  | grep -o 'https://[^"]*apk' | head -2
 # 期望：https://YOUR_HOST:651
 # 用域名而非 IP —— 车机解析域名时又被 dnsmasq 指回棒子，形成闭环。
 # 本包 apps_out.json 已预置为域名，无需再改。
@@ -419,23 +425,32 @@ total-vm:312944kB, anon-rss:251924kB
 
 ## 五之二、关于 652 后台「部署」功能（重要）
 
-652 后台点「部署」时，后端 `/api/deploy` 生成的下载地址用的是 `admin.py` 里的常量：
+652 后台点「部署」时，后端 `/api/deploy` 生成下载地址用的是当前生效的 `PUBLIC_HOST` / `PUBLIC_PORT`：
 
 ```python
-PUBLIC_HOST = "pkica.mychery.com"    # 本包已设为域名
-PUBLIC_PORT = 651
+PUBLIC_HOST = os.getenv("PUBLIC_HOST", "YOUR_HOST")
+PUBLIC_PORT = int(os.getenv("TSP_PORT", "651"))
 ```
 
-> ⚠️ **不是**页面上那两个输入框（`公网地址`/`端口`）——实测后端不读前端提交的值，
-> 前端 `saveSettings()` 提交到 `/api/config`，而后端该接口不落盘。
-> **改输入框无效，只有改 `admin.py` 里的常量才有效。**
+生效优先级：
 
-本包已把它设为 **域名** `pkica.mychery.com`，这是正确的：
-后台每次「部署」都会**重写** `/data/apps_out.json`，若常量是 IP，就会把正确的域名 URL 覆盖回 IP，
-车机下次下载就跑到那个 IP 去了。
+1. `/data/settings.json` 中保存的值 —— 在 652 页面「公网地址 / 端口」点保存会写入该文件（`/api/config` 会落盘）
+2. 环境变量 `PUBLIC_HOST` / `TSP_PORT`
+3. 都没有时用默认值 `YOUR_HOST` / `651`
+
+> ⚠️ 410 棒子上没有 Docker 环境变量，所以**首次用「部署」前**，先在 652 页面把「公网地址」填成
+> `pkica.mychery.com` 并点保存（写入 `/data/settings.json`），或启动 `admin.py` 时带
+> `PUBLIC_HOST=pkica.mychery.com`。否则下载地址会是 `https://YOUR_HOST:651/...`，车机装不上。
+
+`PUBLIC_HOST` 应该是**域名** `pkica.mychery.com`（不是 IP）：后台每次「部署」都会**重写**
+`/data/apps_out.json`，若它是 IP，就会把正确的域名 URL 覆盖回 IP，车机下次下载就跑到那个 IP 去了。
 
 **所以：用 652 后台改完应用列表、点了「部署」之后，务必按步骤 6 的 ⑥ 复核一遍**
 `apps_out.json` 里的 URL 仍是 `pkica.mychery.com:651`。
+
+> ⚠️ 652 后台的「车机预览」从 `https://tsp-server:651/...`（Docker 里的服务名）请求 651。
+> 410 棒子上没有这个主机名，预览会失败。需要的话把 `admin.py` 里的 `TSP_INTERNAL_URL`
+> 改成 `https://127.0.0.1:651/cheryHU/hu/command`。
 
 ---
 
@@ -485,7 +500,7 @@ PUBLIC_PORT = 651
 
 > 从刷完 OpenWrt 到车机能用，完整走一遍。**按顺序照做，可避开下面全部坑。**
 
-### YOUR_LAN_IP 本次遇到的坑（按出现顺序）
+### 10.1 本次遇到的坑（按出现顺序）
 
 | # | 现象 | 原因 | 解决 |
 |---|---|---|---|
@@ -499,7 +514,7 @@ PUBLIC_PORT = 651
 > **坑 6 最致命**：`/tmp` 写满会导致 `cat: write error: No space left on device`，
 > 且会挤占内存。任何大文件（APK 库、tar 包）都必须放 `/data`。
 
-### YOUR_LAN_IP 最短路径（复制粘贴版）
+### 10.2 最短路径（复制粘贴版）
 
 ```sh
 # 0) 确认能上外网（插 SIM 卡后）
@@ -546,7 +561,7 @@ ssh root@$IP 'chmod +x /etc/init.d/tsp-*'
 # ssh NAS "tar cf - -C payload chery" | ssh root@$IP "cd /data && tar xf -"
 
 # 7) DNS 劫持
-uci add_list dhcp.@dnsmasq[0].address="/pkica.mychery.com/YOUR_LAN_IP"
+uci add_list dhcp.@dnsmasq[0].address="/pkica.mychery.com/$IP"
 uci commit dhcp
 /etc/init.d/dnsmasq restart
 
@@ -556,12 +571,12 @@ uci commit dhcp
 
 # 9) 验证
 netstat -ltn | grep -E '651|652'
-nslookup pkica.mychery.com YOUR_LAN_IP     # 应返回 YOUR_LAN_IP
+nslookup pkica.mychery.com $IP     # 应返回 $IP
 curl -k -s -X POST https://YOUR_HOST:651 \
   -H 'Content-Type: application/json' -d '{"serviceType":"015"}' | head -c 200
 ```
 
-### YOUR_LAN_IP UFI103S 实测数据
+### 10.3 UFI103S 实测数据
 
 | 项 | 值 |
 |---|---|
@@ -573,7 +588,7 @@ curl -k -s -X POST https://YOUR_HOST:651 \
 | 内存 | 总 392MB，可用约 208MB |
 | 应用数 | 14 个，651 图标 Base64 全部非空 |
 
-### YOUR_LAN_IP 4G 相关备忘
+### 10.4 4G 相关备忘
 
 ```sh
 mmcli -L                    # 列出 modem
@@ -590,7 +605,7 @@ mmcli -m 0 --set-power-state-on
 
 > **插拔 SIM 卡后** modem 会回到 `disabled`，必须重新 `mmcli -m 0 -e` + `network restart`。
 
-### YOUR_LAN_IP 误删恢复
+### 10.5 误删恢复
 
 如果不小心删了 `/data/apps` 等目录，**payload tar 是完整快照**，重新解包即可：
 
