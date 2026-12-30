@@ -116,7 +116,7 @@
 <棒子热点IP>  pkica.mychery.com
 ```
 
-`pkica.mychery.com` 只是文档中的占位符。实际部署时，DNS 规则里的目标域名应替换为 `pkica.mychery.com`，应用列表里的下载地址则写成车机能访问的服务器域名或地址。
+`pkica.mychery.com` 是这里要解析的实际目标域名。应用列表里的下载地址也应使用车机能访问的服务器地址，并确保 DNS/hosts 让车机回到本地服务。
 
 ## 部署顺序总览
 
