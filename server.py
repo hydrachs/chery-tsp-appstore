@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 TSP Server - 模拟奇瑞车机TSP接口
-劫持 pkica.mychery.com:651 → 本服务器
+将车机 TSP 请求转发到本服务器
 """
 
 import json
