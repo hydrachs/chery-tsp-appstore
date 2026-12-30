@@ -116,7 +116,7 @@
 <棒子热点IP>  pkica.mychery.com
 ```
 
-`YOUR_TSP_HOST` 只是文档中的占位符。实际部署时，DNS 规则里的目标域名应替换为 `pkica.mychery.com`，应用列表里的下载地址则写成车机能访问的服务器域名或地址。
+`pkica.mychery.com` 只是文档中的占位符。实际部署时，DNS 规则里的目标域名应替换为 `pkica.mychery.com`，应用列表里的下载地址则写成车机能访问的服务器域名或地址。
 
 ## 部署顺序总览
 
@@ -126,7 +126,7 @@
 2. 首次启动后设置 root 密码、热点和网络。
 3. 安装 Python 及必要模块，把 `server.py`、`admin.py`、应用清单、APK 和证书写入 `/data` 与 `/certs`。
 4. 安装并启用 `tsp-server`，需要后台时再启用 `tsp-admin`。
-5. 在 dnsmasq 中添加 `YOUR_TSP_HOST` 到棒子热点 IP 的映射，重启 dnsmasq。
+5. 在 dnsmasq 中添加 `pkica.mychery.com` 到棒子热点 IP 的映射，重启 dnsmasq。
 6. 验证 651、可选的 652，以及车机实际解析结果。
 
 ## 四、刷机（参考 B 站教程）
@@ -280,7 +280,7 @@ scp -r payload/chery/apps  $BR:/data/
 
 ```sh
 ip=YOUR_LAN_IP               # ← 改成你自己的热点 IP
-uci add_list dhcp.@dnsmasq[0].address="/YOUR_TSP_HOST/$ip"
+uci add_list dhcp.@dnsmasq[0].address="/pkica.mychery.com/$ip"
 uci commit dhcp
 /etc/init.d/dnsmasq restart
 ```
@@ -289,7 +289,7 @@ uci commit dhcp
 
 ```sh
 ip=YOUR_LAN_IP               # ← 改成你自己的热点 IP
-echo "$ip  YOUR_TSP_HOST" >> /etc/hosts
+echo "$ip  pkica.mychery.com" >> /etc/hosts
 ```
 
 > **不确定 IP 时**，在棒子上跑一句直接配好，不用手填：
@@ -297,7 +297,7 @@ echo "$ip  YOUR_TSP_HOST" >> /etc/hosts
 > ip=$(ip -4 addr show br-lan 2>/dev/null | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -1)
 > [ -z "$ip" ] && ip=$(ip -4 addr show wlan0 | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -1)
 > echo "用 IP: $ip"
-> uci add_list dhcp.@dnsmasq[0].address="/YOUR_TSP_HOST/$ip"
+> uci add_list dhcp.@dnsmasq[0].address="/pkica.mychery.com/$ip"
 > uci commit dhcp && /etc/init.d/dnsmasq restart
 > ```
 
@@ -335,7 +335,7 @@ ls /etc/rc.d/ | grep tsp
 # 期望：S97tsp-server  S98tsp-admin  K10tsp-server  K10tsp-admin
 
 # ④ DNS 劫持（用你自己的 IP）
-nslookup YOUR_TSP_HOST <你的热点IP>
+nslookup pkica.mychery.com <你的热点IP>
 # 期望：返回 <你的热点IP>（不是公网地址）
 
 # ⑤ 模拟车机拉列表（在棒子上自己测）
@@ -422,7 +422,7 @@ total-vm:312944kB, anon-rss:251924kB
 652 后台点「部署」时，后端 `/api/deploy` 生成的下载地址用的是 `admin.py` 里的常量：
 
 ```python
-PUBLIC_HOST = "YOUR_TSP_HOST"    # 本包已设为域名
+PUBLIC_HOST = "pkica.mychery.com"    # 本包已设为域名
 PUBLIC_PORT = 651
 ```
 
@@ -430,12 +430,12 @@ PUBLIC_PORT = 651
 > 前端 `saveSettings()` 提交到 `/api/config`，而后端该接口不落盘。
 > **改输入框无效，只有改 `admin.py` 里的常量才有效。**
 
-本包已把它设为 **域名** `YOUR_TSP_HOST`，这是正确的：
+本包已把它设为 **域名** `pkica.mychery.com`，这是正确的：
 后台每次「部署」都会**重写** `/data/apps_out.json`，若常量是 IP，就会把正确的域名 URL 覆盖回 IP，
 车机下次下载就跑到那个 IP 去了。
 
 **所以：用 652 后台改完应用列表、点了「部署」之后，务必按步骤 6 的 ⑥ 复核一遍**
-`apps_out.json` 里的 URL 仍是 `YOUR_TSP_HOST:651`。
+`apps_out.json` 里的 URL 仍是 `pkica.mychery.com:651`。
 
 ---
 
@@ -448,7 +448,7 @@ PUBLIC_PORT = 651
 │   ├── chery/                   ★ 拷到棒子 /data 和 /certs
 │   │   ├── server.py            ← TSP 服务（651），纯标准库
 │   │   ├── admin.py             ← 管理后台（652）：流式上传 + 追加模式 + 图标提取
-│   │   ├── apps_out.json        ← 应用列表（URL 已指向 YOUR_TSP_HOST:651）
+│   │   ├── apps_out.json        ← 应用列表（URL 已指向 pkica.mychery.com:651）
 │   │   ├── apps/                ← APK 库（15 个文件，约 743MB）
 │   │   ├── icons/  icons_130/   ← 图标（各 15 个）
 │   │   ├── certs/               ← 自签 TLS 证书
@@ -472,7 +472,7 @@ PUBLIC_PORT = 651
 | APK 库 | 15 个文件，约 743MB（已精简；含 MiAuto、高德双全） |
 | 磁盘 | 用约 **35%**，剩约 2.1GB |
 | 内存 | 总 392MB，可用约 **210MB**（两服务常驻约 55MB） |
-| SSL 证书 | CN=`YOUR_TSP_HOST`，车机 TrustAll 不校验，自签可用 |
+| SSL 证书 | CN=`pkica.mychery.com`，车机 TrustAll 不校验，自签可用 |
 | **大 APK 上传** | ✅ 已改流式，162MB 实测通过（旧版会 OOM 被杀） |
 | **上传追加** | ✅ 不重排 id、同包名拒绝（`append=1`） |
 | 资源混淆 APK | ⚠️ 图标仍可能取不到（按文件名匹配的固有限制），手工补 |
@@ -546,7 +546,7 @@ ssh root@$IP 'chmod +x /etc/init.d/tsp-*'
 # ssh NAS "tar cf - -C payload chery" | ssh root@$IP "cd /data && tar xf -"
 
 # 7) DNS 劫持
-uci add_list dhcp.@dnsmasq[0].address="/YOUR_TSP_HOST/YOUR_LAN_IP"
+uci add_list dhcp.@dnsmasq[0].address="/pkica.mychery.com/YOUR_LAN_IP"
 uci commit dhcp
 /etc/init.d/dnsmasq restart
 
@@ -556,7 +556,7 @@ uci commit dhcp
 
 # 9) 验证
 netstat -ltn | grep -E '651|652'
-nslookup YOUR_TSP_HOST YOUR_LAN_IP     # 应返回 YOUR_LAN_IP
+nslookup pkica.mychery.com YOUR_LAN_IP     # 应返回 YOUR_LAN_IP
 curl -k -s -X POST https://YOUR_HOST:651 \
   -H 'Content-Type: application/json' -d '{"serviceType":"015"}' | head -c 200
 ```
