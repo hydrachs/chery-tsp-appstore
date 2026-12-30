@@ -156,9 +156,9 @@ cp /etc/opkg/distfeeds.conf /etc/opkg/distfeeds.conf.bak
 # 2) 切到 23.05.7 release 源
 cat > /etc/opkg/distfeeds.conf <<'EOF'
 src/gz immortalwrt_core https://YOUR_HOST:651
-src/gz immortalwrt_base https://YOUR_HOST:651
-src/gz immortalwrt_packages https://YOUR_HOST:651
-src/gz immortalwrt_luci https://YOUR_HOST:651
+src/gz immortalwrt_base https://YOUR_RELEASE_MIRROR/base
+src/gz immortalwrt_packages https://YOUR_RELEASE_MIRROR/packages
+src/gz immortalwrt_luci https://YOUR_RELEASE_MIRROR/luci
 EOF
 
 # 3) 更新并安装
@@ -327,11 +327,11 @@ curl -k -s -X POST https://YOUR_HOST:651 \
 # 本包 apps_out.json 已预置为域名，无需再改。
 
 # ⑦ 试下载一个 APK
-curl -k -r 0-200 https://YOUR_HOST:651 -o /dev/null -w '%{http_code}\n'
+curl -k -r 0-200 https://YOUR_HOST:651/apps/example.apk -o /dev/null -w '%{http_code}\n'
 # 期望：206
 
 # ⑧ 652 后台（可选）
-curl -s https://YOUR_HOST:651 | head -c 200
+curl -s http://YOUR_HOST:652/ | head -c 200
 ```
 
 全部通过后，**车机连上棒子热点 `CheryApp` → 打开车机自带应用商店 → 应能看到应用列表并下载**。
@@ -486,9 +486,9 @@ ping -c1 YOUR_PUBLIC_IP
 
 # 1) 换源（注意：不要 core 那行，会 404）
 cat > /etc/opkg/distfeeds.conf <<'EOF'
-src/gz immortalwrt_base https://YOUR_HOST:651
-src/gz immortalwrt_packages https://YOUR_HOST:651
-src/gz immortalwrt_luci https://YOUR_HOST:651
+src/gz immortalwrt_base https://YOUR_RELEASE_MIRROR/base
+src/gz immortalwrt_packages https://YOUR_RELEASE_MIRROR/packages
+src/gz immortalwrt_luci https://YOUR_RELEASE_MIRROR/luci
 EOF
 opkg update
 
@@ -575,3 +575,8 @@ cp -r chery/icons/.      /data/icons/
 cp -r chery/icons_130/.  /data/icons_130/
 rm -rf payload.tar chery     # ← 只删这两个，别碰 /data/apps
 ```
+
+
+## 重要限制
+
+本部署包只提供 TSP 服务和管理后台，不是 OpenWrt 的 opkg 软件源。`distfeeds.conf` 中的地址必须替换为你选择的、真实可用的 OpenWrt 软件源。车机应用条目还应使用简短名称，并确保 `packageName` 与 APK 内部包名一致。

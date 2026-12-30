@@ -50,6 +50,14 @@ docker compose restart tsp-server
 
 修改 `server.py` 或 `Dockerfile` 后执行 `docker compose up -d --build`。
 
+## 常见故障与验证
+
+- 列表一直显示加载中时，检查响应是否包含正确的 `Content-Length`，并确认 `serviceType=015` 返回 `resultCode=0200` 和 `data.softwareList`。
+- 点击安装后闪退或回到桌面时，先确认 `packageName` 与 APK 内部包名一致，`fileName` 与 `apps/` 中的实际文件名一致。
+- 应用名称不要过长。部分车机版本在名称过长时可能出现体验专区闪退，建议使用简短名称。
+- 修改 Python 代码或 Dockerfile 后使用 `docker compose up -d --build`。只修改 JSON 时可使用 `docker compose restart tsp-server`。
+- 验证下载时要请求实际 APK，例如 `curl -k -I https://YOUR_HOST:651/apps/example.apk`。根路径不是 APK 文件。
+
 ## 隐私与发布清单
 
 仓库不应包含真实 IP、域名、Tailscale 地址、VIN、globalId、账号、密码、证书私钥、日志、APK 或厂商内部接口凭据。提交前运行：
