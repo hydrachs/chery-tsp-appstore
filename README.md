@@ -32,7 +32,7 @@ docker compose up -d --build
 docker compose logs -f tsp-server
 ```
 
-管理页面默认在 `http://YOUR_HOST:53146/`，TSP 服务使用 HTTPS 的 `651` 端口。
+管理页面默认在 `http://YOUR_HOST:652/`，TSP 服务使用 HTTPS 的 `651` 端口。
 
 ## 网络说明
 

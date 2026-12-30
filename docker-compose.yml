@@ -16,7 +16,7 @@ services:
     build: .
     container_name: tsp-admin
     ports:
-      - "${ADMIN_PORT:-53146}:652"
+      - "${ADMIN_PORT:-652}:652"
     volumes:
       - ./certs:/certs:ro
       - ./icons:/data/icons
