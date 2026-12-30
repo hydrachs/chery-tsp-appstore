@@ -1,0 +1,10 @@
+certs/*.key
+certs/*.crt
+apps/*.apk
+icons/*
+!icons/.gitkeep
+logs/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
