@@ -8,8 +8,8 @@ log = logging.getLogger("ADMIN")
 APPS_OUT = "/data/apps_out.json"
 SETTINGS_FILE = "/data/settings.json"      # 后台自己的设置（公网地址、日志保留天数）
 
-PUBLIC_HOST = "60.171.238.209"
-PUBLIC_PORT = 651
+PUBLIC_HOST = os.getenv("PUBLIC_HOST", "YOUR_HOST")
+PUBLIC_PORT = int(os.getenv("TSP_PORT", "651"))
 EVENTS_KEEP_DAYS = 30                       # 默认保留 30 天
 
 
