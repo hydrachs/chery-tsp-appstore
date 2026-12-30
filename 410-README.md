@@ -1,5 +1,9 @@
 # 奇瑞车机应用商店 · 高通410随身WiFi 刷 OpenWrt 本地部署
 
+![410 随身 WiFi 棒子](docs/images/410-stick.png)
+
+![部署完成后的车机应用商店](docs/images/chery-appstore-result.jpg)
+
 > 版本：2026-10-20（应用库 **15 个**）｜ 适用：MSM8916（骁龙410）随身WiFi 棒子
 > 实测设备：UFI001B/UFI001C（丝印 UFI_ZC_HW01CDE / HW1.3）、**UFI103S**（2026-10-19 实装验证）
 > **本文是唯一可用方案**（Debian、Magisk 两套旧方案已废弃）

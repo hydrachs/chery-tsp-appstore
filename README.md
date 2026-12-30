@@ -10,9 +10,15 @@
 
 ### 模式 A：NAS 或服务器 + Docker
 
+![部署完成后的车机应用商店](docs/images/chery-appstore-result.jpg)
+
+
 适合已有 NAS、云服务器或 Linux 主机的场景。使用根目录的 `docker-compose.yml`，TSP 服务监听 `651`，管理后台默认监听 `652`。网络侧需要把车机使用的 TSP 主机名解析到这台服务器。
 
 ### 模式 B：高通 410 随身 WiFi 棒子 + OpenWrt
+
+![410 随身 WiFi 棒子](docs/images/410-stick.png)
+
 
 适合希望棒子同时承担热点、DNS 解析和应用服务器的场景。先刷 OpenWrt/ImmortalWrt，再把服务文件和 `examples/` 中的 procd 脚本写入棒子，最后通过 dnsmasq 把 TSP 主机名解析到棒子热点 IP。完整步骤见 [`410-README.md`](410-README.md)。这个模式不使用 Docker。
 
