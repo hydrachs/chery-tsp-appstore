@@ -43,7 +43,7 @@ openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
   -subj "/CN=YOUR_HOST"
 ```
 
-将授权分发的 APK 放入 `apps/`，图标放入 `icons/`，然后根据文件名修改 `apps_out.json`，把 `YOUR_HOST` 替换为车机实际能访问的主机名或地址。
+将授权分发的 APK 放入 `apps/`，图标放入 `icons/`，然后根据文件名修改 `apps_out.json`，把下载地址中的 `YOUR_HOST` 替换为车机实际能访问的主机名或地址。DNS/hosts 仍然要把 `pkica.mychery.com` 指向同一台服务器。
 
 ```bash
 docker compose up -d --build
@@ -54,7 +54,7 @@ docker compose logs -f tsp-server
 
 ## 网络说明
 
-车机需要把原 TSP 服务的主机名解析到你的服务端，并且能够访问 `651` 端口。请只在你管理的网络中配置 DNS 或 hosts。公网部署时建议使用受控 VPN 或反向代理，并限制来源地址。不要把管理端口暴露到公网。
+车机原应用默认访问的 TSP 主机名是 `pkica.mychery.com`。改 hosts 或 DNS 时，应把 **`pkica.mychery.com` 解析到你自己的服务器地址**，而不是把车机请求改成另一个域名。你的服务器地址可以是局域网 IP、VPN 地址或公网地址。车机需要能够访问该地址的 `651` 端口。请只在你管理的网络中配置 DNS 或 hosts。公网部署时建议使用受控 VPN 或反向代理，并限制来源地址。不要把管理端口暴露到公网。
 
 ## 可选的 Bark 通知
 

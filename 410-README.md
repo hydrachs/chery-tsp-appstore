@@ -42,7 +42,8 @@
 车机（连棒子热点）
   │  ① 请求 https://YOUR_HOST:651
   ▼
-棒子 dnsmasq:  YOUR_TSP_HOST → <棒子热点IP>        ← 劫持点
+棒子 dnsmasq:  pkica.mychery.com → <棒子热点IP>        ← 劫持点
+（`pkica.mychery.com` 是车机原应用使用的 TSP 主机名）
   │              本机实测是 YOUR_LAN_IP，你的可能不同，见步骤 4
   │
   │  ② 请求打到棒子自己的 651
@@ -106,6 +107,16 @@
 - 车机连热点 → 下载走**局域网**，不耗 4G 流量
 
 ---
+
+## DNS/hosts 劫持目标
+
+车机原应用访问的固定 TSP 主机名是 `pkica.mychery.com`。因此无论使用 dnsmasq 还是 hosts，都要添加：
+
+```text
+<棒子热点IP>  pkica.mychery.com
+```
+
+`YOUR_TSP_HOST` 只是文档中的占位符。实际部署时，DNS 规则里的目标域名应替换为 `pkica.mychery.com`，应用列表里的下载地址则写成车机能访问的服务器域名或地址。
 
 ## 部署顺序总览
 
